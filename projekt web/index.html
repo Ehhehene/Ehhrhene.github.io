@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Únik z místnosti - Tvůrce: Fořt</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= ÚVODNÍ OBRAZOVKA ================= -->
+<div id="title-screen">
+  <div class="logo-group">
+    <svg id="logo-svg" width="160" height="115" viewBox="0 0 32 23" shape-rendering="crispEdges">
+      <rect x="14" y="1" width="13" height="2" fill="#ffffff"/>
+      <rect x="14" y="3" width="2" height="10" fill="#ffffff"/>
+      <rect x="25" y="3" width="2" height="12" fill="#ffffff"/>
+      <rect x="22" y="7" width="1" height="1" fill="#ffffff"/>
+      <polygon points="14,13 25,15 18,23 6,23 6,21" fill="#ffff00"/>
+      <rect x="17" y="20" width="1" height="1" fill="#000000"/>
+    </svg>
+
+    <div class="title-banner">Únik z místnosti</div>
+    <div class="author-banner">Tvůrce: Fořt</div>
+  </div>
+
+  <button id="start-door-btn" title="Spustit hru">
+    <svg class="door-closed" width="230" height="260" viewBox="0 0 46 52" shape-rendering="crispEdges">
+      <rect x="4" y="2" width="38" height="3" fill="#ffffff"/>
+      <rect x="4" y="5" width="3" height="44" fill="#ffffff"/>
+      <rect x="39" y="5" width="3" height="44" fill="#ffffff"/>
+      <rect x="7" y="5" width="32" height="44" fill="#bebebe"/>
+      <rect x="34" y="27" width="1" height="1" fill="#ffffff"/>
+      <rect x="33" y="28" width="3" height="1" fill="#ffffff"/>
+      <rect x="34" y="29" width="1" height="1" fill="#ffffff"/>
+      <text x="14" y="30" fill="#000000" font-family="'Press Start 2P', monospace" font-size="3.4">Start</text>
+    </svg>
+
+    <svg class="door-open" width="230" height="260" viewBox="0 0 46 52" shape-rendering="crispEdges">
+      <rect x="4" y="2" width="38" height="3" fill="#ffffff"/>
+      <rect x="4" y="5" width="3" height="44" fill="#ffffff"/>
+      <rect x="39" y="5" width="3" height="44" fill="#ffffff"/>
+      <rect x="7" y="5" width="32" height="44" fill="#ffff00"/>
+      <polygon points="7,3 17,6 17,51 7,49" fill="#bebebe"/>
+      <rect x="14" y="27" width="1" height="1" fill="#ffffff"/>
+      <rect x="13" y="28" width="3" height="1" fill="#ffffff"/>
+      <rect x="14" y="29" width="1" height="1" fill="#ffffff"/>
+      <text x="20" y="30" fill="#000000" font-family="'Press Start 2P', monospace" font-size="3.4">Start</text>
+    </svg>
+  </button>
+</div>
+
+<!-- ================= HERNÍ OBRAZOVKA ================= -->
+<div id="game-wrapper" class="hidden">
+  <div id="viewport-frame">
+    <canvas id="sceneCanvas" width="160" height="110"></canvas>
+
+    <!-- Modál dveří se třemi zámky -->
+    <div id="door-modal" class="overlay hidden">
+      <div id="door-modal-title" style="font-size: 8px; color: #ffff00; margin-bottom: 8px;">
+        ODEMKNI VŠECHNY TŘI ZÁMKY
+      </div>
+      <div id="door-detail-box">
+        <div class="door-handle-dot"></div>
+        <div class="lock-item" id="lock-yellow" data-color="yellow" style="background: #4d4d00; color: #ffff00;">
+          <svg width="16" height="18" viewBox="0 0 8 9" shape-rendering="crispEdges">
+            <rect x="2" y="0" width="4" height="1" fill="#ffff00"/>
+            <rect x="1" y="1" width="1" height="3" fill="#ffff00"/>
+            <rect x="6" y="1" width="1" height="3" fill="#ffff00"/>
+            <rect x="0" y="4" width="8" height="5" fill="#ffff00"/>
+            <rect x="3" y="5" width="2" height="3" fill="#000000"/>
+          </svg>
+          <span id="status-yellow">ZAMČ.</span>
+        </div>
+        <div class="lock-item" id="lock-blue" data-color="blue" style="background: #00264d; color: #3388ff;">
+          <svg width="16" height="18" viewBox="0 0 8 9" shape-rendering="crispEdges">
+            <rect x="2" y="0" width="4" height="1" fill="#3388ff"/>
+            <rect x="1" y="1" width="1" height="3" fill="#3388ff"/>
+            <rect x="6" y="1" width="1" height="3" fill="#3388ff"/>
+            <rect x="0" y="4" width="8" height="5" fill="#3388ff"/>
+            <rect x="3" y="5" width="2" height="3" fill="#000000"/>
+          </svg>
+          <span id="status-blue">ZAMČ.</span>
+        </div>
+        <div class="lock-item" id="lock-green" data-color="green" style="background: #0d330d; color: #33cc33;">
+          <svg width="16" height="18" viewBox="0 0 8 9" shape-rendering="crispEdges">
+            <rect x="2" y="0" width="4" height="1" fill="#33cc33"/>
+            <rect x="1" y="1" width="1" height="3" fill="#33cc33"/>
+            <rect x="6" y="1" width="1" height="3" fill="#33cc33"/>
+            <rect x="0" y="4" width="8" height="5" fill="#33cc33"/>
+            <rect x="3" y="5" width="2" height="3" fill="#000000"/>
+          </svg>
+          <span id="status-green">ZAMČ.</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="pixel-btn" id="close-door-btn" style="padding: 6px 12px; font-size: 9px;">ZPĚT</button>
+        <button class="pixel-btn hidden" id="escape-now-btn" style="padding: 6px 12px; font-size: 9px; border-color: #ffff00; color: #ffff00;">OTEVŘÍT DVEŘE</button>
+      </div>
+    </div>
+
+    <!-- Modál poličky s knihami -->
+    <div id="books-modal" class="overlay hidden">
+      <div id="books-modal-title" style="font-size: 9px; color: #ffff00; line-height: 1.4;">
+        KLIKNI NA DVĚ KNIHY PRO PROHOZENÍ
+      </div>
+      <div id="bookshelf-view">
+        <div id="books-row"></div>
+        <div id="shelf-plank"></div>
+      </div>
+      <button class="pixel-btn" id="close-books-btn" style="padding: 6px 12px; font-size: 9px; margin-top: 14px;">ZPĚT</button>
+    </div>
+
+    <!-- Modál trezoru -->
+    <div id="safe-modal" class="overlay hidden">
+      <div style="font-size: 10px; margin-bottom: 8px;">ZADEJ 4-MÍSTNÝ KÓD</div>
+      <div id="safe-display">----</div>
+      <div id="keypad">
+        <button class="key-btn" data-k="1">1</button>
+        <button class="key-btn" data-k="2">2</button>
+        <button class="key-btn" data-k="3">3</button>
+        <button class="key-btn" data-k="4">4</button>
+        <button class="key-btn" data-k="5">5</button>
+        <button class="key-btn" data-k="6">6</button>
+        <button class="key-btn" data-k="7">7</button>
+        <button class="key-btn" data-k="8">8</button>
+        <button class="key-btn" data-k="9">9</button>
+        <button class="key-btn" data-k="C" style="color:#ff6666;">C</button>
+        <button class="key-btn" data-k="0">0</button>
+        <button class="key-btn" data-k="OK" style="color:#66ff66;">OK</button>
+      </div>
+      <button class="pixel-btn" id="close-safe-btn" style="padding: 6px 12px; font-size: 9px; margin-top: 10px;">ZPĚT</button>
+    </div>
+
+    <!-- Vítězná obrazovka -->
+    <div id="win-screen" class="overlay hidden">
+      <div style="font-size: 14px; color: #ffff00; line-height: 1.6;">UNIKL JSI!</div>
+      <div style="font-size: 9px; color: #fff; margin-top: 10px; line-height: 1.6;">
+        DVEŘE OTEVŘENY VŠEMI TŘEMI KLÍČI.<br>GRATULUJEME K ÚNIKU!
+      </div>
+      <button class="pixel-btn" id="restart-btn">HRÁT ZNOVU</button>
+      <button class="pixel-btn" id="menu-btn" style="margin-top: 8px; font-size: 9px; padding: 8px 12px;">ÚVODNÍ MENU</button>
+    </div>
+  </div>
+
+  <div id="message-bar">STĚNA 1: VIDÍŠ ČERNÉ DVEŘE A PENDLOVKY.</div>
+
+  <div id="nav-arrows">
+    <button class="arrow-btn" id="btn-left" title="Doleva">
+      <svg width="84" height="44" viewBox="0 0 21 11" shape-rendering="crispEdges">
+        <polygon points="0,5 8,0 8,3 21,3 21,8 8,8 8,11" fill="#ffffff"/>
+      </svg>
+    </button>
+    <button class="arrow-btn" id="btn-right" title="Doprava">
+      <svg width="84" height="44" viewBox="0 0 21 11" shape-rendering="crispEdges">
+        <polygon points="21,5 13,0 13,3 0,3 0,8 13,8 13,11" fill="#ffffff"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="inventory-grid">
+    <div class="inv-slot" data-slot="0"></div>
+    <div class="inv-slot" data-slot="1"></div>
+    <div class="inv-slot" data-slot="2"></div>
+    <div class="inv-slot" data-slot="3"></div>
+    <div class="inv-slot" data-slot="4"></div>
+    <div class="inv-slot" data-slot="5"></div>
+    <div class="inv-slot" data-slot="6"></div>
+    <div class="inv-slot" data-slot="7"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
